@@ -7,6 +7,7 @@ import Assessment from './components/Assessment';
 import Buddy from './components/Buddy';
 import Studio from './components/Studio';
 import Catalog from './components/Catalog';
+import StudyGuide from './components/StudyGuide';
 import {examSection} from './components/ExamSection';
 import BandResult from './components/BandResult';
 import {HomeCards,JourneyChart,QuestBoard} from './components/GardenViews';
@@ -37,7 +38,8 @@ export default function Garden({player}:{player:Data}){
  },[attempt?.id,remaining,section?.skill,sectionExpired,busy,audioLock,error,now]);
  const change=(v:string|string[])=>{setDraft(v);setDirty(true)};
  const passage=attempt?.passages?.find((p:Data)=>p.id===q?.passage_id);
- return <main className={`bt bt-theme-${player.theme==='yellow'?'yellow':'pink'}`}><header><div><small>🌷 BAND TOGETHER</small><h1>Little steps, big dreams.</h1></div><form action="/auth/signout" method="post"><button disabled={audioLock}>Sign out</button></form></header><p>Welcome, {player.avatar} {player.display_name}!</p>{error&&<p role="alert" className="bt-error">{error} <button disabled={audioLock} onClick={()=>run(()=>attempt?(dirty?save():open(attempt.id)):load(tab))}>Retry</button></p>}<fieldset disabled={busy}><nav>{['Home','Log','Practice','Quests','Journey','Inbox',...(admin?['Studio']:[])].map((t,i)=><button disabled={audioLock} aria-current={tab===t?'page':undefined} className={tab===t?'active':''} key={t} onClick={()=>run(async()=>{if(attempt&&dirty)await save();setAttempt(null);setResult(null);setTab(t);await load(t)})}>{['🏡','📝','🌷','✨','🌱','💌','📚'][i]} {t}</button>)}</nav>{busy&&<small>Working…</small>}
+ return <main className={`bt bt-theme-${player.theme==='yellow'?'yellow':'pink'}`}><header><div><small>🌷 BAND TOGETHER</small><h1>Little steps, big dreams.</h1></div><div className="bt-actions"><button type="button" disabled={busy||audioLock||!!attempt} aria-pressed={tab==='Guide'} onClick={()=>run(async()=>{setResult(null);setTab('Guide');setData(null)})}>📖 Study Guide</button><form action="/auth/signout" method="post"><button disabled={audioLock}>Sign out</button></form></div></header><p>Welcome, {player.avatar} {player.display_name}!</p>{error&&<p role="alert" className="bt-error">{error} <button disabled={audioLock} onClick={()=>run(()=>attempt?(dirty?save():open(attempt.id)):load(tab))}>Retry</button></p>}<fieldset disabled={busy}><nav>{['Home','Log','Practice','Quests','Journey','Inbox',...(admin?['Studio']:[])].map((t,i)=><button disabled={audioLock} aria-current={tab===t?'page':undefined} className={tab===t?'active':''} key={t} onClick={()=>run(async()=>{if(attempt&&dirty)await save();setAttempt(null);setResult(null);setTab(t);await load(t)})}>{['🏡','📝','🌷','✨','🌱','💌','📚'][i]} {t}</button>)}</nav>{busy&&<small>Working…</small>}
+ {tab==='Guide'&&<StudyGuide/>}
  {tab==='Studio'&&admin&&<Studio db={db}/>}
  {tab==='Inbox'&&<Buddy db={db} rpc={rpc}/>}
  {tab==='Home'&&data&&<HomeCards data={data} player={player}/>}
